@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RFID Solar Charging Station | Manual</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --ee-blue: #007bff;
+            --ee-dark-blue: #001a33;
+            --ee-black: #050a10;
+            --ee-accent: #00f2ff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--ee-black);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        .circuit-bg {
+            background-image: 
+                radial-gradient(circle at 2px 2px, rgba(0, 123, 255, 0.05) 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+
+        .glow-border {
+            border: 1px solid rgba(0, 123, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.1);
+        }
+
+        .glass-panel {
+            background: rgba(10, 25, 41, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(0, 242, 255, 0.4);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Dynamic Scanning Animation */
+        .glass-panel::after {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 20%;
+            background: linear-gradient(to bottom, transparent, rgba(0, 242, 255, 0.1), transparent);
+            transition: none;
+        }
+
+        .glass-panel:hover::after {
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: -100%; }
+            100% { top: 200%; }
+        }
+
+        .status-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; filter: brightness(1); }
+            50% { opacity: .5; filter: brightness(1.5); }
+        }
+
+        .animate-in {
+            animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        .hierarchy-line {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            width: 1px;
+            height: 24px;
+            background: linear-gradient(to bottom, rgba(0, 123, 255, 0.5), transparent);
+        }
+
+        /* Floating Animation for Header Icons */
+        .float {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .image-container {
+            position: relative;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(0, 123, 255, 0.2);
+            cursor: zoom-in;
+        }
+
+        .image-container img {
+            transition: transform 0.5s ease;
+        }
+
+        .image-container:hover img {
+            transform: scale(1.02);
+        }
+
+        /* Zoom Overlay Styles */
+        #zoom-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            cursor: zoom-out;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        #zoom-overlay img {
+            max-width: 95%;
+            max-height: 95%;
+            object-fit: contain;
+            border: 1px solid rgba(0, 123, 255, 0.3);
+            border-radius: 8px;
+            box-shadow: 0 0 50px rgba(0, 123, 255, 0.2);
+        }
+
+        .zoom-active {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="circuit-bg">
+
+    <!-- Header Section -->
+    <header class="py-24 px-6 text-center border-b border-blue-900/30 relative">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-blue-500/10 blur-[120px] pointer-events-none"></div>
+        <div class="inline-flex items-center space-x-2 text-blue-400 mb-4 tracking-widest uppercase text-xs mono animate-in">
+            <i class="fas fa-microchip status-pulse"></i>
+            <span>Electronics Engineering System</span>
+        </div>
+        <h1 class="text-4xl md:text-6xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-100 to-blue-400 animate-in delay-1 tracking-tighter">
+            SOLAR CHARGING STATION
+        </h1>
+        <p class="text-blue-200/50 max-w-2xl mx-auto text-lg mono tracking-tighter animate-in delay-2 uppercase">
+            User Instruction Manual & Engineering Protocol
+        </p>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-12 space-y-16">
+        
+        <!-- Overview Section -->
+        <section class="glass-panel p-8 rounded-3xl glow-border animate-in delay-3">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="p-3 bg-blue-500/10 rounded-xl text-blue-400 float">
+                    <i class="fas fa-microchip text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white uppercase tracking-wider mono">System Overview</h2>
+            </div>
+            <p class="text-gray-300 leading-relaxed max-w-3xl">
+                This charging station utilizes <span class="text-blue-400 font-semibold">Radio Frequency Identification (RFID)</span> protocols to manage hardware-secured charging sessions. Each module is controlled via an individual solenoid mechanism, paired uniquely to a temporary authentication token for user data integrity and device security.
+            </p>
+        </section>
+
+        <!-- Step by Step Section -->
+        <section class="animate-in" style="animation-delay: 0.4s">
+            <div class="flex items-center justify-center gap-3 mb-10">
+                <div class="h-[1px] w-12 bg-blue-900/50"></div>
+                <h3 class="text-xl font-bold text-white uppercase tracking-[0.3em] mono">Standard Operating Procedures</h3>
+                <div class="h-[1px] w-12 bg-blue-900/50"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Step 1 -->
+                <div class="glass-panel p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] text-blue-400 uppercase font-bold tracking-[0.2em] mono">Token Acquisition</span>
+                        <i class="fas fa-id-card text-blue-900/50 group-hover:text-blue-400 transition-colors"></i>
+                    </div>
+                    <h4 class="font-semibold text-white mb-2 uppercase text-sm">Pick Available Tag</h4>
+                    <p class="text-gray-400 text-xs leading-relaxed">Acquire an unassigned RFID tag from the designated station area. Verify that the hardware token status is 'Idle'.</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="glass-panel p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] text-blue-400 uppercase font-bold tracking-[0.2em] mono">Access Auth</span>
+                        <i class="fas fa-sensor text-blue-900/50 group-hover:text-blue-400 transition-colors"></i>
+                    </div>
+                    <h4 class="font-semibold text-white mb-2 uppercase text-sm">Locker Access</h4>
+                    <p class="text-gray-400 text-xs leading-relaxed">Initiate scan sequence by placing tag near the reader. The solenoid lock will trigger the open state automatically.</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="glass-panel p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] text-blue-400 uppercase font-bold tracking-[0.2em] mono">Power Coupling</span>
+                        <i class="fas fa-bolt text-blue-900/50 group-hover:text-blue-400 transition-colors"></i>
+                    </div>
+                    <h4 class="font-semibold text-white mb-2 uppercase text-sm">Connect Device</h4>
+                    <p class="text-gray-400 text-xs leading-relaxed">Interface your device with the internal charging manifold. Ensure stable electrical contact with the cable.</p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="glass-panel p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] text-blue-400 uppercase font-bold tracking-[0.2em] mono">State: Locked</span>
+                        <i class="fas fa-lock text-blue-900/50 group-hover:text-blue-400 transition-colors"></i>
+                    </div>
+                    <h4 class="font-semibold text-white mb-2 uppercase text-sm">Hardware Security</h4>
+                    <p class="text-gray-400 text-xs leading-relaxed">Close the panel. Re-scan the token to engage the security lock. The session is now active and protected.</p>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="glass-panel p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] text-blue-400 uppercase font-bold tracking-[0.2em] mono">Session End</span>
+                        <i class="fas fa-sign-out-alt text-blue-900/50 group-hover:text-blue-400 transition-colors"></i>
+                    </div>
+                    <h4 class="font-semibold text-white mb-2 uppercase text-sm">Device Recovery</h4>
+                    <p class="text-gray-400 text-xs leading-relaxed">Scan the corresponding token to verify identity. The solenoid will disengage for device retrieval.</p>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="glass-panel p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] text-blue-400 uppercase font-bold tracking-[0.2em] mono">System Reset</span>
+                        <i class="fas fa-undo text-blue-900/50 group-hover:text-blue-400 transition-colors"></i>
+                    </div>
+                    <h4 class="font-semibold text-white mb-2 uppercase text-sm">Return Token</h4>
+                    <p class="text-gray-400 text-xs leading-relaxed">Secure the locker panel in a closed position. Return the RFID token to the designated docking bay.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Policies & Admin -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 animate-in" style="animation-delay: 0.5s">
+            <section class="glass-panel p-8 rounded-3xl border-l-2 border-blue-500">
+                <h3 class="text-lg font-bold mb-6 text-white flex items-center gap-2 mono uppercase tracking-widest">
+                    <i class="fas fa-shield-alt text-blue-400"></i>
+                    Security Protocol
+                </h3>
+                <ul class="space-y-4">
+                    <li class="flex gap-3 items-center">
+                        <i class="fas fa-caret-right text-blue-500"></i>
+                        <span class="text-xs text-gray-300 font-bold uppercase tracking-wide">Maintain Token Possession</span>
+                    </li>
+                    <li class="flex gap-3 items-center">
+                        <i class="fas fa-caret-right text-blue-500"></i>
+                        <span class="text-xs text-gray-300 font-bold uppercase tracking-wide">No Overnight Storage</span>
+                    </li>
+                    <li class="flex gap-3 items-center">
+                        <i class="fas fa-caret-right text-blue-500"></i>
+                        <span class="text-xs text-gray-300 font-bold uppercase tracking-wide">Report Token Anomaly Immediately</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="glass-panel p-8 rounded-3xl border-l-2 border-white/20">
+                <h3 class="text-lg font-bold mb-4 text-white flex items-center gap-2 mono uppercase tracking-widest">
+                    <i class="fas fa-tools text-blue-400"></i>
+                    Admin Override
+                </h3>
+                <p class="text-[11px] text-gray-500 mono leading-relaxed uppercase">
+                    In the event of a lost authentication token, contact duty security. Authorized personnel only may engage the solenoid master key.
+                </p>
+            </section>
+        </div>
+
+        <!-- Organizational Profile Section -->
+        <section class="animate-in" style="animation-delay: 0.55s">
+            <div class="text-center mb-10">
+                <h2 class="text-2xl font-bold text-white uppercase tracking-[0.4em] mb-2 mono">Organizational Profile</h2>
+                <div class="h-1 w-20 bg-blue-500 mx-auto"></div>
+            </div>
+            <div class="image-container glass-panel p-4 rounded-3xl" onclick="zoomImage(this)">
+                <img src='https://i.postimg.cc/rpqfN1qh/Organizational-Chart.png' alt='Organizational-Chart' class="w-full h-auto rounded-2xl shadow-2xl">
+            </div>
+        </section>
+
+        <!-- Team Structure Section -->
+        <section class="animate-in" style="animation-delay: 0.6s">
+            <div class="text-center mb-16">
+                <h2 class="text-2xl font-bold text-white uppercase tracking-[0.4em] mb-2 mono">Project Proponents</h2>
+                <div class="h-1 w-20 bg-blue-500 mx-auto"></div>
+            </div>
+
+            <!-- Hierarchy Wrapper -->
+            <div class="space-y-12">
+                <!-- Project Lead -->
+                <div class="relative flex flex-col items-center">
+                    <div class="text-center py-6 px-12 glass-panel rounded-2xl border border-blue-400">
+                        <span class="text-blue-400 text-[10px] uppercase mono tracking-[0.3em] mb-1 block">Project Lead</span>
+                        <h3 class="text-xl font-bold text-white uppercase mono">Rivera, Junea Rosz T.</h3>
+                    </div>
+                    <div class="hierarchy-line"></div>
+                </div>
+
+                <!-- Team Heads Row -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-6 pt-6">
+                    
+                    <!-- Electrical -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-full text-center p-4 glass-panel rounded-xl border-t-2 border-blue-500/50 mb-4">
+                            <span class="text-blue-400 text-[9px] uppercase mono block mb-1">Electrical Head</span>
+                            <h4 class="text-xs font-bold text-white uppercase mono">Jimeno, Ralph Vincent T.</h4>
+                        </div>
+                        <ul class="text-[10px] space-y-1 text-gray-400 mono text-center">
+                            <li>Alday, Daryl R.</li>
+                            <li>Baron, Dhiniel D.</li>
+                            <li>Barraquias, Muhyiddeen D.</li>
+                            <li>Caraan, Josh Marvyn N.</li>
+                            <li>Ong, Jaycel V.</li>
+                            <li>Revero, John Carlo D.</li>
+                            <li>Salvo, Andre Dione S.</li>
+                            <li>Tubo, Proceso D.</li>
+                            <li>Villarino, Jay Rooque C.</li>
+                            <li>Villaviray, Kate Ashley C.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Soldering -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-full text-center p-4 glass-panel rounded-xl border-t-2 border-blue-500/50 mb-4">
+                            <span class="text-blue-400 text-[9px] uppercase mono block mb-1">Soldering Head</span>
+                            <h4 class="text-xs font-bold text-white uppercase mono">Abenes, Aaron Charls S.</h4>
+                        </div>
+                        <ul class="text-[10px] space-y-1 text-gray-400 mono text-center">
+                            <li>Camacho, Jayson O.</li>
+                            <li>Cunanan, Aziel B.</li>
+                            <li>Robante, Jude Ashley A.</li>
+                            <li>Trinidad, Jomarie D.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Outer Design -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-full text-center p-4 glass-panel rounded-xl border-t-2 border-blue-500/50 mb-4">
+                            <span class="text-blue-400 text-[9px] uppercase mono block mb-1">Design Head</span>
+                            <h4 class="text-xs font-bold text-white uppercase mono">Marasigan, Sophia Marie P.</h4>
+                        </div>
+                        <ul class="text-[10px] space-y-1 text-gray-400 mono text-center">
+                            <li>Aringo, Mart Angelo D.</li>
+                            <li>Basco, Hazel Anne C.</li>
+                            <li>Capuno, Jerico C.</li>
+                            <li>Garcia, Kirsten Aiv Maxyzne F.</li>
+                            <li>Nacional, John Jonas C.</li>
+                            <li>Nogot, Angel Joyce G.</li>
+                            <li>Nosis, Victor D.</li>
+                            <li>Oliveros, Jack Marco</li>
+                            <li>Rizaldo, Marlon B.</li>
+                            <li>Root, Yves Ray P.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Logistics -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-full text-center p-4 glass-panel rounded-xl border-t-2 border-blue-500/50 mb-4">
+                            <span class="text-blue-400 text-[9px] uppercase mono block mb-1">Logistics Head</span>
+                            <h4 class="text-xs font-bold text-white uppercase mono">Banila, Alliah Jane D.</h4>
+                        </div>
+                        <ul class="text-[10px] space-y-1 text-gray-400 mono text-center">
+                            <li>Alacapa, Errol Joseph E.</li>
+                            <li>Atienza, Karl Lester N.</li>
+                            <li>Dulay, Lance Albert G.</li>
+                            <li>Hilario, John Ghinuel M.</li>
+                            <li>Matienzo, Marc Leann L.</li>
+                            <li>Parao, Earl Japeth D.</li>
+                            <li>Pasahol, Martha L.</li>
+                            <li>Zaide, Zean Sieg M.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Finance -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-full text-center p-4 glass-panel rounded-xl border-t-2 border-blue-500/50 mb-4">
+                            <span class="text-blue-400 text-[9px] uppercase mono block mb-1">Finance Head</span>
+                            <h4 class="text-xs font-bold text-white uppercase mono">Labuca, Estephanie O.</h4>
+                        </div>
+                        <ul class="text-[10px] space-y-1 text-gray-400 mono text-center">
+                            <li>Antonio, Jemima Yvonne F.</li>
+                            <li>Cesario, Phylizia Normhina D.</li>
+                            <li>Loking, Christel Joy R.</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Acknowledgements -->
+        <section class="glass-panel p-10 rounded-3xl animate-in" style="animation-delay: 0.7s">
+            <h3 class="text-xl font-bold mb-8 text-white uppercase tracking-widest text-center mono text-sm">Technical Acknowledgments</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="space-y-6">
+                    <div class="border-b border-white/5 pb-4">
+                        <span class="text-blue-400 text-[10px] uppercase mono block mb-1">ECE102 Instructor: Renewable Energy</span>
+                        <h4 class="text-sm font-bold text-white uppercase">Engr. Florante M. Andaya</h4>
+                    </div>
+                    <div class="border-b border-white/5 pb-4">
+                        <span class="text-blue-400 text-[10px] uppercase mono block mb-1">ECP108 Instructor: Electronic Systems & Design</span>
+                        <h4 class="text-sm font-bold text-white uppercase">Engr. Mark John Pena</h4>
+                    </div>
+                </div>
+                
+                <div class="bg-white/5 p-6 rounded-2xl flex flex-col justify-center">
+                    <p class="text-[11px] text-gray-400 mono leading-relaxed italic">
+                        Special recognition to the <span class="text-white">Marasigan Family</span> for providing the development environment for System Design and the <span class="text-white">Jimeno Family</span> for hosting the Electrical Integration Team.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Support Info -->
+        <section class="text-center py-12 border-t border-blue-900/20">
+            <div class="flex flex-col md:flex-row justify-center gap-6 mb-8">
+                <a href="https://www.facebook.com/jiecep.pnc" target="_blank" class="text-xs mono uppercase tracking-widest text-blue-400 hover:text-white transition-colors">
+                    Facebook: jiecep.pnc
+                </a>
+                <span class="hidden md:block text-blue-900">|</span>
+                <a href="mailto:jieceppnc@gmail.com" class="text-xs mono uppercase tracking-widest text-blue-400 hover:text-white transition-colors">
+                    jieceppnc@gmail.com
+                </a>
+            </div>
+            <p class="text-[10px] text-gray-600 uppercase tracking-widest mono">System v1.0.4 - JIECEP PnC Division</p>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-black text-center">
+        <div class="flex justify-center gap-8 mb-4 opacity-20">
+            <i class="fas fa-solar-panel text-2xl status-pulse"></i>
+            <i class="fas fa-microchip text-2xl status-pulse"></i>
+            <i class="fas fa-broadcast-tower text-2xl status-pulse"></i>
+        </div>
+        <div class="text-[9px] mono text-gray-700 uppercase tracking-[0.5em]">
+            Electronics Engineering Integrated Solutions
+        </div>
+    </footer>
+
+    <!-- Zoom Overlay Element -->
+    <div id="zoom-overlay" onclick="closeZoom()">
+        <img id="zoomed-img" src="" alt="Zoomed View">
+    </div>
+
+    <script>
+        // Zoom Functions
+        function zoomImage(container) {
+            const img = container.querySelector('img');
+            const overlay = document.getElementById('zoom-overlay');
+            const zoomedImg = document.getElementById('zoomed-img');
+            
+            zoomedImg.src = img.src;
+            overlay.style.display = 'flex';
+            document.body.classList.add('zoom-active');
+        }
+
+        function closeZoom() {
+            const overlay = document.getElementById('zoom-overlay');
+            overlay.style.display = 'none';
+            document.body.classList.remove('zoom-active');
+        }
+
+        // Intersection Observer for scroll animations
+        const observerOptions = { 
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section, .image-container').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
